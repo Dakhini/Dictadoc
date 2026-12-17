@@ -1,0 +1,10 @@
+pynput
+pillow
+sounddevice
+soundfile
+numpy
+faster-whisper
+screeninfo
+keyring
+# Uniquement pour construire le .exe (build_exe.bat) :
+# pyinstaller

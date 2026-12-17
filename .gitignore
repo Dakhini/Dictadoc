@@ -18,3 +18,7 @@ exe/*.spec
 
 # Audio / images générés ailleurs que dans les captures
 *.wav
+
+# DictaDoc V2 : reglages locaux (chemins, modele IA) et journaux
+V2/dictadoc_config.json
+V2/logs/
