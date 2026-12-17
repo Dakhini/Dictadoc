@@ -64,18 +64,33 @@ def capture_key_name(timeout=None):
 
 
 _model = None
+model_source = ""
+RES_DIR = getattr(sys, "_MEIPASS", BASE_DIR)  # dossier des ressources embarquees dans l'.exe
+
+
+def local_model_dir():
+    """Modele Whisper utilisable sans reseau : modele_whisper a cote de l'application, sinon
+    embarque dans l'.exe (build autonome). Renvoie None s'il n'y en a pas."""
+    for base in (BASE_DIR, RES_DIR):
+        d = os.path.join(base, "modele_whisper")
+        if os.path.isfile(os.path.join(d, "model.bin")):
+            return d
+    return None
 
 
 def _get_model(WhisperModel):
-    """Charge Whisper une seule fois. Dossier modele_whisper a cote de l'exe = mode hors ligne."""
-    global _model
+    """Charge Whisper une seule fois. Ordre : modele local/embarque, cache hors ligne, telechargement."""
+    global _model, model_source
     if _model is None:
-        model_dir = os.path.join(BASE_DIR, "modele_whisper")
-        if os.path.isfile(os.path.join(model_dir, "model.bin")):
-            _model = WhisperModel(model_dir, device="cpu", compute_type="int8")
+        local = local_model_dir()
+        if local:
+            _model, model_source = WhisperModel(local, device="cpu", compute_type="int8"), local
         else:
+            model_dir = os.path.join(BASE_DIR, "modele_whisper")
             kw = {"download_root": model_dir} if os.path.isdir(model_dir) else {}
             _model = WhisperModel(WHISPER_MODEL_SIZE, device="cpu", compute_type="int8", **kw)
+            model_source = "telechargement/cache"
+        log.info("modele whisper charge: %s", model_source)
     return _model
 
 

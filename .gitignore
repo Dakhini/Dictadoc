@@ -22,3 +22,8 @@ exe/*.spec
 # DictaDoc V2 : reglages locaux (chemins, modele IA) et journaux
 V2/dictadoc_config.json
 V2/logs/
+V2/build/
+V2/dist/
+V2/modele_whisper/
+V2/selftest.txt
+V2/build_auto/

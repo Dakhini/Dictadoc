@@ -854,7 +854,35 @@ class SettingsDialog:
         self.win.destroy()
 
 
+def selftest():
+    """Charge Whisper et transcrit 2 s de silence. Ecrit le resultat dans selftest.txt (a cote de l'appli)."""
+    import numpy as np
+
+    out = os.path.join(BASE_DIR, "selftest.txt")
+    try:
+        from faster_whisper import WhisperModel
+
+        import recorder
+
+        model = recorder._get_model(WhisperModel)
+        segments, _ = model.transcribe(np.zeros(32000, dtype="float32"), language="fr")
+        list(segments)
+        msg, code = f"OK modele={recorder.model_source}", 0
+    except Exception as e:
+        msg, code = f"ECHEC {type(e).__name__}: {e}", 1
+    with open(out, "w", encoding="utf-8") as f:
+        f.write(msg + "\n")
+    return code
+
+
 def main():
+    # .exe sans console : stdout/stderr valent None, ce qui fait planter les barres de progression
+    # (telechargement du modele Whisper). On les redirige vers le vide.
+    for name in ("stdout", "stderr"):
+        if getattr(sys, name) is None:
+            setattr(sys, name, open(os.devnull, "w", encoding="utf-8"))
+    if "--selftest" in sys.argv:  # verification sans interface : le modele Whisper est-il utilisable ?
+        raise SystemExit(selftest())
     try:
         ctypes.windll.shcore.SetProcessDpiAwareness(1)  # rendu pixel net, sans flou d'echelle Windows
     except Exception:
